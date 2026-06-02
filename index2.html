@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>বাংলাদেশ শিক্ষা ও জাতীয় বিশ্ববিদ্যালয় ফলাফল পোর্টাল</title>
+    <!-- Google Fonts (Hind Siliguri) -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght=300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDKs (Compat Version for Static Script Integration) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics-compat.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #006a4e; 
+            --secondary-color: #f42a41; 
+            --nu-color: #1e40af; /* National University Royal Blue */
+            --bg-light: #f8fafc;
+            --text-dark: #1e293b;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Hind Siliguri', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        /* 1. Scrolling Notice Bar */
+        .scrolling-notice {
+            background: linear-gradient(90deg, var(--secondary-color), #d61c2f);
+            color: white;
+            padding: 8px 10px;
+            font-size: 0.9rem;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        /* 2. Responsive Menu Bar (Navbar) */
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--primary-color);
+        }
+        .logo-area i {
+            font-size: 1.8rem;
+        }
+        .logo-text h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .logo-text p {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        /* Mobile Hamburger Menu Icon */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 10px;
+        }
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+        .nav-menu a:hover, .nav-menu a.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, #00523c 0%, #006a4e 100%);
+            color: white;
+            padding: 40px 15px;
+            text-align: center;
+        }
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .hero-content h2 {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+        .hero-content p {
+            font-size: 1rem;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+
+        /* Live Visitor Stats */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            padding: 12px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .stat-card i {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: #fca5a5;
+        }
+        .stat-number {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            margin-top: 2px;
+            opacity: 0.8;
+        }
+
+        /* Container styling */
+        .main-container {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 0 15px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .section-title h3 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            display: inline-block;
+            padding-bottom: 8px;
+            position: relative;
+        }
+        .section-title h3::after {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 3px;
+            background-color: var(--secondary-color);
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        /* 4 Server Grid Section */
+        .server-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        .server-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            border: 1px solid #e2e8f0;
+            transition: var(--transition);
+        }
+        .server-card:hover {
+            transform: translateY(-3px);
+        }
+        .server-badge {
+            background-color: #f1f5f9;
+            color: var(--primary-color);
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+        .server-card i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        .server-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        .server-card p {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+        .btn-server {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-block;
+            transition: var(--transition);
+            width: 100%;
+        }
+        .btn-server:hover {
+            background-color: var(--secondary-color);
+        }
+
+        /* SMS & GPA Calculator Area */
+        .interactive-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .interactive-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid #e2e8f0;
+        }
+        .interactive-card h4 {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 8px;
+        }
+
+        /* SMS Portal Tabs styling */
+        .sms-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .sms-tab-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            background: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: #64748b;
+        }
+        .sms-tab-btn.active {
+            background: white;
+            color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        /* Color Override for Board Challenge Tab when active */
+        #btn-bc-step1.active, #btn-bc-step2.active {
+            color: var(--secondary-color);
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            outline: none;
+            height: 40px;
+        }
+        .form-control:focus {
+            border-color: var(--primary-color);
+        }
+
+        /* SMS Generator Output Box */
+        .sms-output-box {
+            background-color: #f8fafc;
+            border: 1px dashed var(--primary-color);
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .sms-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin: 8px 0;
+        }
+        
+        /* Action Buttons Area in SMS */
+        .sms-action-btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-copy {
+            background-color: #475569;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-copy:hover {
+            background-color: #1e293b;
+        }
+        .btn-direct-send {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-decoration: none;
+        }
+        .btn-direct-send:hover {
+            background-color: var(--secondary-color);
+        }
+
+        /* Expanded GPA Calculator Style */
+        .gpa-scroll-area {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+            background: #fafafa;
+        }
+        .subject-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 8px;
+        }
+        .subject-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .subject-row  .subject-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #334155;
+        }
+        .optional-badge {
+            background-color: #fca5a5;
+            color: #7f1d1d;
+            font-size: 0.7rem;
+            padding: 2px 5px;
+            border-radius: 4px;
+            margin-left: 4px;
+        }
+        .btn-calc {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .gpa-result {
+            margin-top: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--primary-color);
+            background: #f0fdf4;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        /* Board Wise Section */
+        .boards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 40px;
+        }
+        .board-card {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            border: 1px solid #e2e8f0;
+        }
+        .board-logo {
+            width: 40px;
+            height: 40px;
+            background-color: #f1f5f9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px auto;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .board-card h5 {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        .board-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .board-link {
+            font-size: 0.75rem;
+            text-decoration: none;
+            padding: 5px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .board-link.web {
+            background-color: #f1f5f9;
+            color: var(--text-dark);
+        }
+        .board-link.res {
+            background-color: rgba(0, 106, 78, 0.1);
+            color: var(--primary-color);
+        }
+
+        /* Notice Board Section */
+        .notice-container {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .notice-board {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid #e2e8f0;
+        }
+        .notice-item {
+            display: flex;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            align-items: center;
+        }
+        .notice-date {
+            background-color: rgba(244, 42, 65, 0.1);
+            color: var(--secondary-color);
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            min-width: 75px;
+            text-align: center;
+        }
+        .notice-title {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        
+        .info-card {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        .info-card h4 {
+            color: #38bdf8;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        .info-list li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+        .info-list i {
+            color: #38bdf8;
+        }
+
+        /* Footer Section */
+        footer {
+            background-color: #0f172a;
+            color: #cbd5e1;
+            padding: 30px 15px;
+            text-align: center;
+            border-top: 4px solid var(--primary-color);
+        }
+        .footer-logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+        }
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+        }
+        .footer-links a {
+            color: #94a3b8;
+            text-decoration: none;
+        }
+        .footer-copy {
+            font-size: 0.75rem;
+            border-top: 1px solid #334155;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        /* Custom style for NU Admission Tracker Grid */
+        .nu-tracker-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* -------------------------------------------
+           Responsive Queries for Mobile Devices
+        ------------------------------------------- */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block; /* Hamburger menu visible on mobile */
+            }
+            .nav-menu {
+                display: none; /* Hide standard menu on small screen */
+                flex-direction: column;
+                position: absolute;
+                top: 60px;
+                left: 0;
+                width: 100%;
+                background-color: white;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                padding: 15px;
+                gap: 10px;
+            }
+            .nav-menu.active {
+                display: flex; /* Show menu when toggle clicked */
+            }
+            .nav-menu a {
+                width: 100%;
+                display: block;
+                text-align: center;
+            }
+            
+            .hero-content h2 {
+                font-size: 1.5rem;
+            }
+            .hero-content p {
+                font-size: 0.9rem;
+            }
+            
+            .stats-container {
+                gap: 5px;
+            }
+            .stat-number {
+                font-size: 0.95rem;
+            }
+            .stat-label {
+                font-size: 0.65rem;
+            }
+
+            .interactive-section {
+                grid-template-columns: 1fr; /* Stack SMS & GPA Calculator vertically */
+            }
+
+            .notice-container {
+                grid-template-columns: 1fr; /* Stack Notice & Info cards */
+            }
+            
+            .boards-grid {
+                grid-template-columns: repeat(3, 1fr); /* 3 cards per row on mobile */
+                gap: 8px;
+            }
+            .board-logo {
+                width: 35px;
+                height: 35px;
+                font-size: 0.95rem;
+            }
+            .board-card h5 {
+                font-size: 0.8rem;
+            }
+            .board-link {
+                font-size: 0.7rem;
+            }
+
+            .nu-tracker-grid {
+                grid-template-columns: 1fr; /* Stack Tracker components on mobile */
+            }
+        }
+
+        @media (max-width: 480px) {
+            .boards-grid {
+                grid-template-columns: repeat(2, 1fr); /* 2 cards per row on narrow screens */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Scrolling Notice Bar -->
+    <div class="scrolling-notice">
+        <marquee behavior="scroll" direction="left" onmouseover="this.stop();" onmouseout="this.start();">
+            🔔 জরুরি বিজ্ঞপ্তি: ২০২৬ সালের মাধ্যমিক (SSC) ও উচ্চ মাধ্যমিক (HSC) পরীক্ষার ফল প্রকাশের সকল আপডেট ও মার্কশীট দেখতে নিচের সার্ভারগুলো এবং নিজ নিজ বোর্ডের পোর্টালে চোখ রাখুন।
+        </marquee>
+    </div>
+
+    <!-- 2. Header and Responsive Navigation Menu -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo-area">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <div class="logo-text">
+                    <h1>ফলাফল পোর্টাল</h1>
+                </div>
+            </a>
+            <!-- Hamburger Toggle for Mobile -->
+            <button class="menu-toggle" id="mobile-menu-btn" onclick="toggleMenu()">
+                <i class="fa-solid fa-bars" id="menu-icon"></i>
+            </button>
+            <ul class="nav-menu" id="nav-links">
+                <li><a href="#" class="active" onclick="closeMenu()">হোম</a></li>
+                <li><a href="#servers" onclick="closeMenu()">সার্ভারসমূহ</a></li>
+                <li><a href="#nu-admission-tracker" onclick="closeMenu()">NU ভর্তি রেজাল্ট</a></li>
+                <li><a href="#board-challenge" onclick="closeMenu()">বোর্ড চ্যালেঞ্জ</a></li>
+                <li><a href="#sms-portal" onclick="closeMenu()">এসএমএস পোর্টাল</a></li>
+                <li><a href="#boards" onclick="closeMenu()">বোর্ডসমূহ</a></li>
+                <li><a href="#special" onclick="closeMenu()">জিপিএ ক্যালকুলেটর</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Online Stats -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h2>শিক্ষা ও জাতীয় বিশ্ববিদ্যালয় ফলাফল গেটওয়ে</h2>
+            <p>আপনার রোল ও রেজিস্ট্রেশন নম্বর ব্যবহার করে দ্রুত এসএসসি, এইচএসসি এবং জাতীয় বিশ্ববিদ্যালয় (NU) পরীক্ষার ফলাফল সংগ্রহ করুন।</p>
+            
+            <!-- Grid design optimized for mobile screens -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <i class="fa-solid fa-users"></i>
+                    <div class="stat-number" id="visitor-count">১২,৪৫০</div>
+                    <div class="stat-label">অনলাইন ইউজার</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-circle-nodes"></i>
+                    <div class="stat-number">৫.৮ লক্ষ+</div>
+                    <div class="stat-label">আজকের সার্চ</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <div class="stat-number">১০০%</div>
+                    <div class="stat-label">সার্ভার সচল</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Body Container -->
+    <main class="main-container">
+
+        <!-- 3. Four Server Result Checker Area (General Education Boards) -->
+        <section id="servers" style="margin-bottom: 40px;">
+            <div class="section-title">
+                <h3>মাধ্যমিক ও উচ্চ মাধ্যমিক (SSC/HSC) ৪টি বিকল্প সার্ভার</h3>
+            </div>
+            <div class="server-grid">
+                <!-- Server 1 -->
+                <div class="server-card">
+                    <span class="server-badge">সার্ভার ০১</span>
+                    <i class="fa-solid fa-server"></i>
+                    <h4>Web Based Results</h4>
+                    <p>সারাদেশের মার্কশীট সহ রেজাল্ট দেখার সবচেয়ে দ্রুত ও প্রধান অনলাইন পোর্টাল।</p>
+                    <a href="https://eboardresults.com/" target="_blank" class="btn-server">সার্ভার প্রবেশ <i class="fa-solid fa-external-link"></i></a>
+                </div>
+                <!-- Server 2 -->
+                <div class="server-card">
+                    <span class="server-badge">সার্ভার ০২</span>
+                    <i class="fa-solid fa-server"></i>
+                    <h4>Education Board Results</h4>
+                    <p>অফিসিয়াল আর্কাইভ সার্ভার。 গ্রেড পয়েন্ট সহ দ্রুত রেজাল্ট ডাউনলোডের ব্যবস্থা।</p>
+                    <a href="http://www.educationboardresults.gov.bd/" target="_blank" class="btn-server">সার্ভার প্রবেশ <i class="fa-solid fa-external-link"></i></a>
+                </div>
+                <!-- Server 3 -->
+                <div class="server-card">
+                    <span class="server-badge">সার্ভার ০৩</span>
+                    <i class="fa-solid fa-server"></i>
+                    <h4>বিকল্প ক্লাউড গেটওয়ে</h4>
+                    <p>ফলাফল প্রকাশের দিনে সাইটে অতিরিক্ত চাপের সময়ে ব্যাকআপ গেটওয়ে হিসেবে কাজ করে।</p>
+                    <a href="http://www.educationboardresults.gov.bd/index.php" target="_blank" class="btn-server">সার্ভার প্রবেশ <i class="fa-solid fa-external-link"></i></a>
+                </div>
+                <!-- Server 4 -->
+                <div class="server-card">
+                    <span class="server-badge">সার্ভার ০৪</span>
+                    <i class="fa-solid fa-server"></i>
+                    <h4>মোবাইল ওয়েব গেটওয়ে</h4>
+                    <p>কম গতির ইন্টারনেটেও সহজে ও হালকা ডাটা খরচে রেজাল্ট সার্চ করার বিশেষ সার্ভার।</p>
+                    <a href="https://eboardresults.com/v2/home" target="_blank" class="btn-server">সার্ভার প্রবেশ <i class="fa-solid fa-external-link"></i></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADDED: National University (NU) 4 Result Servers -->
+        <section id="nu-servers" style="margin-bottom: 40px;">
+            <div class="section-title">
+                <h3 style="color: var(--nu-color);">জাতীয় বিশ্ববিদ্যালয় (NU) ৪টি বিকল্প সার্ভার</h3>
+            </div>
+            <div class="server-grid">
+                <!-- NU Server 1 -->
+                <div class="server-card" style="border-top: 4px solid var(--nu-color);">
+                    <span class="server-badge" style="background-color: #dbeafe; color: var(--nu-color);">NU সার্ভার ০১</span>
+                    <i class="fa-solid fa-university" style="color: var(--nu-color);"></i>
+                    <h4>NU Latest Result</h4>
+                    <p>জাতীয় বিশ্ববিদ্যালয়ের অনার্স, ডিগ্রি ও মাস্টার্স পরীক্ষার দ্রুততম CGPA ও ফলাফল দেখার আধুনিক পোর্টাল।</p>
+                    <a href="http://result.nu.ac.bd/" target="_blank" class="btn-server" style="background-color: var(--nu-color);">সার্ভার প্রবেশ <i class="fa-solid fa-external-link"></i></a>
+                </div>
+                <!-- NU Server 2 -->
+                <div class="server-card" style="border-top: 4px solid var(--nu-color);">
+                    <span class="server-badge" style="background-color: #dbeafe; color: var(--nu-color);">NU সার্ভার ০২</span>
+                    <i class="fa-solid fa-database" style="color: var(--nu-color);"></i>
+                    <h4>Results Archive</h4>
+                    <p>অনার্স, ডিগ্রি ও মাস্টার্সের পূর্ববর্তী সকল বছরের পরীক্ষার ফলাফল এবং মার্কশীট খোঁজার অফিসিয়াল ডাটাবেজ。</p>
+                    <a href="http://results.nu.ac.bd/" target="_blank" class="btn-server" style="background-color: var(--nu-color);">সার্ভার প্রবেশ <i class="fa-solid fa-external-link"></i></a>
+                </div>
+                <!-- NU Server 3 (Updated with User's URL) -->
+                <div class="server-card" style="border-top: 4px solid var(--nu-color);">
+                    <span class="server-badge" style="background-color: #dbeafe; color: var(--nu-color);">NU সার্ভার ০৩</span>
+                    <i class="fa-solid fa-user-graduate" style="color: var(--nu-color);"></i>
+                    <h4>Admission Portal</h4>
+                    <p>জাতীয় বিশ্ববিদ্যালয় অনার্স, মাস্টার্স ও ডিগ্রি ভর্তি পরীক্ষার মেধা তালিকা ও রিলিজ স্লিপের ফল অনুসন্ধানের গেটওয়ে।</p>
+                    <a href="http://app55.nu.edu.bd/nu-web/admissionTestResultQueryForm" target="_blank" class="btn-server" style="background-color: var(--nu-color);">সার্ভার প্রবেশ <i class="fa-solid fa-external-link"></i></a>
+                </div>
+                <!-- NU Server 4 -->
+                <div class="server-card" style="border-top: 4px solid var(--nu-color);">
+                    <span class="server-badge" style="background-color: #dbeafe; color: var(--nu-color);">NU সার্ভার ০৪</span>
+                    <i class="fa-solid fa-network-wired" style="color: var(--nu-color);"></i>
+                    <h4>Alternative Gateway</h4>
+                    <p>প্রধান রেজাল্ট পোর্টাল অতিরিক্ত ভিজিটর চাপের কারণে ডাউন থাকলে মার্কশীট খোঁজার জন্য বিকল্প ক্লাউড লিংক।</p>
+                    <a href="http://www.nubd.info/results" target="_blank" class="btn-server" style="background-color: var(--nu-color);">সার্ভার প্রবেশ <i class="fa-solid fa-external-link"></i></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADDED: NU Admission Tracker Section with Cool Features -->
+        <section id="nu-admission-tracker" style="margin-bottom: 40px;">
+            <div class="section-title">
+                <h3 style="color: var(--nu-color);">জাতীয় বিশ্ববিদ্যালয় ভর্তি ফলাফল গেটওয়ে ও ট্র্যাকার</h3>
+            </div>
+            
+            <div class="interactive-card" style="border-top: 4px solid var(--nu-color); max-width: 1000px; margin: 0 auto;">
+                <div class="nu-tracker-grid">
+                    
+                    <!-- Left Column: Interactive Result Query Tool -->
+                    <div>
+                        <h4 style="color: var(--nu-color); border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px;">
+                            <i class="fa-solid fa-graduation-cap"></i> অনলাইন ভর্তি রেজাল্ট সহকারী (Quick Search)
+                        </h4>
+                        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 15px;">
+                            নিচের বক্সে আপনার ভর্তি রোল নম্বর দিন। এটি আপনাকে সরাসরি জাতীয় বিশ্ববিদ্যালয়ের অফিসিয়াল রেজাল্ট সার্ভার <strong>(app55.nu.edu.bd)</strong>-এ নিয়ে যাবে।
+                        </p>
+                        
+                        <div class="form-group">
+                            <label style="font-weight: 700;">ভর্তির কোর্সের ধরন</label>
+                            <select class="form-control" id="nu-admission-course">
+                                <option value="Honours">Honours (স্নাতক সম্মান)</option>
+                                <option value="Degree">Degree Pass (ডিগ্রি পাস)</option>
+                                <option value="Masters">Masters (মাস্টার্স)</option>
+                                <option value="Professional">Professional (প্রফেশনাল)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label style="font-weight: 700;">ভর্তি পরীক্ষার রোল নম্বর (Admission Roll)</label>
+                            <input type="number" class="form-control" id="nu-admission-roll" placeholder="উদাহরণ: ৭২৬৪৫৯" value="">
+                        </div>
+                        
+                        <div style="margin-top: 15px;">
+                            <!-- Link provided by the user is dynamically bound -->
+                            <a href="http://app55.nu.edu.bd/nu-web/admissionTestResultQueryForm" target="_blank" class="btn-server" style="background-color: var(--nu-color); text-align: center; display: block; font-size: 1rem; padding: 12px;" id="nu-admission-btn" onclick="trackAdmissionResult(event)">
+                                <i class="fa-solid fa-search"></i> অফিসিয়াল সার্ভারে রেজাল্ট দেখুন
+                            </a>
+                        </div>
+                        
+                        <div id="nu-helper-msg" style="margin-top: 15px; display: none; padding: 12px; background: #eff6ff; border-left: 4px solid var(--nu-color); border-radius: 4px; font-size: 0.85rem; color: #1e293b;">
+                            <!-- Helper guide text shows here on user click -->
+                        </div>
+                    </div>
+                    
+                    <!-- Right Column: Interactive Timeline / Guidelines -->
+                    <div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <h4 style="color: #1e293b; font-size: 1.1rem; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-circle-info" style="color: var(--nu-color);"></i> ভর্তি পরবর্তী গুরুত্বপূর্ণ ধাপসমূহ
+                        </h4>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 15px;">
+                            <div style="display: flex; gap: 12px; align-items: start;">
+                                <span style="background: var(--nu-color); color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; flex-shrink: 0;">১</span>
+                                <div>
+                                    <h5 style="font-size: 0.9rem; font-weight: 700; color: #1e293b;">১ম ও ২য় মেধা তালিকা</h5>
+                                    <p style="font-size: 0.75rem; color: #64748b; line-height: 1.4;">প্রথম ও দ্বিতীয় মেধাতালিকায় সুযোগ প্রাপ্ত শিক্ষার্থীদের নির্ধারিত ফি জমা দিয়ে চূড়ান্ত অনলাইন ভর্তি ফরম পূরণ করতে হবে।</p>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 12px; align-items: start;">
+                                <span style="background: var(--nu-color); color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; flex-shrink: 0;">২</span>
+                                <div>
+                                    <h5 style="font-size: 0.9rem; font-weight: 700; color: #1e293b;">মাইগ্রেশন (Migration)</h5>
+                                    <p style="font-size: 0.75rem; color: #64748b; line-height: 1.4;">পছন্দসই বিষয় না পেলে ভর্তি ফর্ম পূরণের সময় মাইগ্রেশন 'YES' করে দিলে সিট খালি থাকা সাপেক্ষে বিষয় পরিবর্তন হবে।</p>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 12px; align-items: start;">
+                                <span style="background: var(--nu-color); color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; flex-shrink: 0;">৩</span>
+                                <div>
+                                    <h5 style="font-size: 0.9rem; font-weight: 700; color: #1e293b;">রিলিজ স্লিপ (Release Slip)</h5>
+                                    <p style="font-size: 0.75rem; color: #64748b; line-height: 1.4;">মেধা তালিকায় সুযোগ না পেলে মোট ৫টি কলেজে আলাদা আলাদা বিষয়ে নতুন করে রিলিজ স্লিপের আবেদন করার সুযোগ পাবেন।</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </section>
+
+        <!-- ADDED: Board Challenge (Re-Scrutiny) Interactive Section -->
+        <section id="board-challenge" style="margin-bottom: 40px;">
+            <div class="section-title">
+                <h3 style="color: var(--secondary-color);">বোর্ড চ্যালেঞ্জ (Result Re-Scrutiny) নির্দেশিকা ও SMS জেনারেটর</h3>
+            </div>
+            
+            <div class="interactive-card" style="border-top: 4px solid var(--secondary-color); max-width: 1000px; margin: 0 auto; padding: 20px;">
+                <p style="text-align: center; font-size: 0.9rem; color: #475569; margin-bottom: 20px;">
+                    এসএসসি বা এইচএসসি পরীক্ষার ফলাফল পুনঃনিরীক্ষণ করতে পরীক্ষার রেজাল্ট প্রকাশের ১ সপ্তাহের মধ্যে <strong>Teletalk Prepaid</strong> সিম ব্যবহার করে SMS-এর মাধ্যমে অথবা শিক্ষা বোর্ডের অফিসিয়াল সাইট থেকে আবেদন করতে হয়।
+                </p>
+
+                <div class="nu-tracker-grid">
+                    <!-- Left Side: Custom SMS Tool -->
+                    <div>
+                        <h4 style="color: var(--secondary-color); border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px;">
+                            <i class="fa-solid fa-mobile-screen-button"></i> ইন্টারেক্টিভ বোর্ড চ্যালেঞ্জ সহকারী
+                        </h4>
+                        
+                        <div class="sms-tabs">
+                            <button class="sms-tab-btn active" id="btn-bc-step1" onclick="switchBCStep('step1')">ধাপ ১: আবেদন ফরম্যাট</button>
+                            <button class="sms-tab-btn" id="btn-bc-step2" onclick="switchBCStep('step2')">ধাপ ২: পিন দিয়ে নিশ্চিত করা</button>
+                        </div>
+
+                        <!-- Step 1 Fields -->
+                        <div id="bc-step1-inputs">
+                            <div class="form-group">
+                                <label>পরীক্ষা</label>
+                                <select class="form-control" id="bc-exam" onchange="generateBCSMS()">
+                                    <option value="SSC">SSC (এসএসসি)</option>
+                                    <option value="HSC">HSC (এইচএসসি)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>শিক্ষা বোর্ড</label>
+                                <select class="form-control" id="bc-board" onchange="generateBCSMS()">
+                                    <option value="DHA">Dhaka (ঢাকা)</option>
+                                    <option value="COM">Comilla (কুমিল্লা)</option>
+                                    <option value="RAJ">Rajshahi (রাজশাহী)</option>
+                                    <option value="JES">Jessore (যশোর)</option>
+                                    <option value="CHI">Chittagong (চট্টগ্রাম)</option>
+                                    <option value="BAR">Barisal (বরিশাল)</option>
+                                    <option value="SYL">Sylhet (সিলেট)</option>
+                                    <option value="DIN">Dinajpur (দিনাজপুর)</option>
+                                    <option value="MYM">Mymensingh (ময়মনসিংহ)</option>
+                                    <option value="MAD">Madrasah (মাদ্রাসা)</option>
+                                    <option value="TEC">Technical (কারিগরি)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>রোল নম্বর</label>
+                                <input type="number" class="form-control" id="bc-roll" value="123456" placeholder="রোল নম্বর" oninput="generateBCSMS()">
+                            </div>
+                            <div class="form-group">
+                                <label>বিষয় কোড (একাধিক কোডের মাঝে কমা ব্যবহার করুন, যেমন: 101,102)</label>
+                                <input type="text" class="form-control" id="bc-subject-code" value="101" placeholder="উদাহরণ: 101" oninput="generateBCSMS()">
+                            </div>
+                        </div>
+
+                        <!-- Step 2 Fields -->
+                        <div id="bc-step2-inputs" style="display: none;">
+                            <div class="form-group">
+                                <label>১ম এসএমএস ফিরতি রিপ্লাইয়ে পাওয়া পিন (PIN) নম্বর</label>
+                                <input type="number" class="form-control" id="bc-pin" value="987654" placeholder="পিন নম্বর" oninput="generateBCSMS()">
+                            </div>
+                            <div class="form-group">
+                                <label>আপনার সচল কন্টাক্ট মোবাইল নম্বর (যেকোনো অপারেটর)</label>
+                                <input type="number" class="form-control" id="bc-contact" value="01712345678" placeholder="মোবাইল নম্বর" oninput="generateBCSMS()">
+                            </div>
+                        </div>
+
+                        <!-- SMS Generated Box -->
+                        <div class="sms-output-box" style="background-color: #fff5f5; border-color: var(--secondary-color);">
+                            <p style="font-size: 0.8rem; font-weight: 600;">টেলিটক সিম থেকে প্রেরণ করুন ১৬২২২ নাম্বারে। ফরম্যাট:</p>
+                            <div class="sms-text" id="bc-sms-text" style="color: var(--secondary-color);">RSC DHA 123456 101</div>
+                            
+                            <div class="sms-action-btn-group">
+                                <button class="btn-copy" onclick="copyBCSMS()"><i class="fa-solid fa-copy"></i> কপি করুন</button>
+                                <a href="sms:16222?body=RSC DHA 123456 101" class="btn-direct-send" id="bc-sms-direct-link" style="background-color: var(--secondary-color);">
+                                    <i class="fa-solid fa-paper-plane"></i> সরাসরি পাঠান
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Side: Rules & Guidelines -->
+                    <div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <h4 style="color: #1e293b; font-size: 1.1rem; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-circle-exclamation" style="color: var(--secondary-color);"></i> পুনঃনিরীক্ষণ আবেদনের জরুরি নিয়মাবলী
+                        </h4>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.8rem; color: #475569;">
+                            <p><strong>১. টেলিটক সংযোগ বাধ্যতামূলক:</strong> অফলাইন এসএমএস পদ্ধতিতে আবেদন করতে অবশ্যই পর্যাপ্ত ব্যালেন্স সহ একটি Teletalk Prepaid মোবাইল সংযোগ ব্যবহার করতে হবে।</p>
+                            <p><strong>২. আবেদন ফি:</strong> প্রতি বিষয়ের (প্রতি পত্র) পুনঃনিরীক্ষণ আবেদন ফি সাধারণ নিয়মে ১৫০ টাকা এবং মাদ্রাসা/কারিগরি বিষয়ের জন্য যথোপযুক্ত চার্জ প্রযোজ্য হবে।</p>
+                            <p><strong>৩. দ্বিপত্র বিশিষ্ট বিষয়:</strong> যেসকল বিষয়ের দুটি পত্র রয়েছে (যেমন- বাংলা বা ইংরেজি), সেগুলোতে একটি কোড দিয়ে আবেদন করলেই উভয় পত্রের আবেদন সম্পন্ন হবে এবং দ্বিগুণ ফি (৩০০ টাকা) চার্জ কাটা হবে।</p>
+                            <p><strong>৪. একাধিক বিষয়ের আবেদন:</strong> একসাথে অনেক বিষয়ের আবেদন করতে বিষয় কোডগুলোর মাঝে কোনো স্পেস না দিয়ে কমা (,) দিয়ে আলাদা করতে হবে।</p>
+                        </div>
+
+                        <div style="margin-top: 20px; border-top: 1px solid #cbd5e1; padding-top: 15px; text-align: center;">
+                            <p style="font-size: 0.8rem; font-weight: 700; margin-bottom: 10px;">অনলাইন পোর্টাল লিংক (HSC/Alim/Vocational)</p>
+                            <a href="https://rescrutiny.eduboardresults.gov.bd/" target="_blank" class="btn-server" style="background-color: #1e293b; width: auto; padding: 8px 15px; font-size: 0.8rem;">
+                                <i class="fa-solid fa-globe"></i> সরাসরি অনলাইন পোর্টালে যান <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Interactive SMS Portal & Advanced GPA Calculator -->
+        <section class="interactive-section" id="sms-portal">
+            
+            <!-- SMS Generator Card -->
+            <div class="interactive-card">
+                <h4><i class="fa-solid fa-envelope"></i> এসএমএস রেজাল্ট পোর্টাল</h4>
+                <p style="font-size: 0.8rem; margin-bottom: 15px; color: #64748b;">মোবাইল থেকে সরাসরি এসএমএস পাঠিয়ে ফলাফল পেতে আপনার পরীক্ষার ক্যাটাগরি নির্বাচন করুন।</p>
+                
+                <!-- Added Toggle Tabs for General Boards vs National University -->
+                <div class="sms-tabs">
+                    <button class="sms-tab-btn active" id="tab-board" onclick="switchSMSTab('board')">সাধারণ শিক্ষা বোর্ড</button>
+                    <button class="sms-tab-btn" id="tab-nu" onclick="switchSMSTab('nu')">জাতীয় বিশ্ববিদ্যালয় (NU)</button>
+                </div>
+
+                <!-- Category 1: School/College Boards -->
+                <div id="board-sms-inputs">
+                    <div class="form-group">
+                        <label>পরীক্ষা</label>
+                        <select class="form-control" id="sms-exam" onchange="generateSMS()">
+                            <option value="SSC">SSC (এসএসসি)</option>
+                            <option value="HSC">HSC (এইচএসসি)</option>
+                            <option value="JSC">JSC (জেএসসি)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>শিক্ষা বোর্ড</label>
+                        <select class="form-control" id="sms-board" onchange="generateSMS()">
+                            <option value="DHA">Dhaka (ঢাকা)</option>
+                            <option value="COM">Comilla (কুমিল্লা)</option>
+                            <option value="RAJ">Rajshahi (রাজশাহী)</option>
+                            <option value="JES">Jessore (যশোর)</option>
+                            <option value="CHI">Chittagong (চট্টগ্রাম)</option>
+                            <option value="BAR">Barisal (বরিশাল)</option>
+                            <option value="SYL">Sylhet (সিলেট)</option>
+                            <option value="DIN">Dinajpur (দিনাজপুর)</option>
+                            <option value="MYM">Mymensingh (ময়মনসিংহ)</option>
+                            <option value="MAD">Madrasah (মাদ্রাসা)</option>
+                            <option value="TEC">Technical (কারিগরি)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>রোল নম্বর</label>
+                        <input type="number" class="form-control" id="sms-roll" placeholder="রোল লিখুন" value="123456" oninput="generateSMS()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>বছর</label>
+                        <select class="form-control" id="sms-year" onchange="generateSMS()">
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ADDED: Category 2 Inputs for National University -->
+                <div id="nu-sms-inputs" style="display: none;">
+                    <div class="form-group">
+                        <label>পরীক্ষা/কোর্সের ধরন</label>
+                        <select class="form-control" id="nu-sms-exam" onchange="generateSMS()">
+                            <option value="H1">Honours 1st Year (অনার্স ১ম বর্ষ)</option>
+                            <option value="H2">Honours 2nd Year (অনার্স ২য় বর্ষ)</option>
+                            <option value="H3">Honours 3rd Year (অনার্স ৩য় বর্ষ)</option>
+                            <option value="H4">Honours 4th Year (অনার্স ৪র্থ বর্ষ)</option>
+                            <option value="DEG1">Degree Pass 1st Year (ডিগ্রি ১ম বর্ষ)</option>
+                            <option value="DEG2">Degree Pass 2nd Year (ডিগ্রি ২য় বর্ষ)</option>
+                            <option value="DEG3">Degree Pass 3rd Year (ডিগ্রি ৩য় বর্ষ)</option>
+                            <option value="MP">Masters Preliminary (মাস্টার্স প্রিলি.)</option>
+                            <option value="MF">Masters Final (মাস্টার্স ফাইনাল)</option>
+                            <option value="ATHN">Honours Admission (ভর্তি মেধা তালিকা)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label id="nu-roll-label">রেজিস্ট্রেশন নম্বর (ভর্তির ক্ষেত্রে রোল নম্বর লিখুন)</label>
+                        <input type="text" class="form-control" id="nu-sms-roll" placeholder="রোল/রেজি. নম্বর" value="1234567" oninput="generateSMS()">
+                    </div>
+                </div>
+
+                <div class="sms-output-box">
+                    <p style="font-size: 0.8rem; font-weight: 600;">প্রেরণ করুন ১৬২২২ নাম্বারে। ফরম্যাট:</p>
+                    <div class="sms-text" id="sms-formatted-text">SSC DHA 123456 2026</div>
+                    
+                    <div class="sms-action-btn-group">
+                        <button class="btn-copy" onclick="copySMS()"><i class="fa-solid fa-copy"></i> কপি করুন</button>
+                        <!-- Auto-Generated SMS Link will be bound to this button -->
+                        <a href="sms:16222?body=SSC DHA 123456 2026" class="btn-direct-send" id="sms-direct-send-link">
+                            <i class="fa-solid fa-paper-plane"></i> সরাসরি পাঠান
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Special Feature: GPA Calculator -->
+            <div class="interactive-card" id="special">
+                <h4><i class="fa-solid fa-calculator"></i>  মাধ্যমিক জিপিএ (GPA) ক্যালকুলেটর</h4>
+                <p style="font-size: 0.8rem; margin-bottom: 15px; color: #64748b;">সকল বিষয়ের প্রাপ্ত গ্রেড পয়েন্ট সিলেক্ট করুন। (৪র্থ বিষয় বাদে ২ পয়েন্ট অতিরিক্ত থাকলে তা মূল জিপিএ-তে যুক্ত হবে।)</p>
+                
+                <div class="gpa-scroll-area">
+                    <!-- আবশ্যিক বিষয়সমূহ -->
+                    <div style="font-weight: 700; font-size: 0.85rem; color: var(--primary-color); margin-bottom: 8px;">আবশ্যিক বিষয়সমূহ:</div>
+                    
+                    <div class="subject-row">
+                        <span class="subject-label">বাংলা (১ম ও ২য় পত্র)</span>
+                        <select class="form-control gpa-select" data-type="core">
+                            <option value="5.0">A+ (5.0)</option> <option value="4.0">A (4.0)</option> <option value="3.5">A- (3.5)</option> <option value="3.0">B (3.0)</option> <option value="2.0">C (2.0)</option> <option value="1.0">D (1.0)</option> <option value="0.0">F (0.0)</option>
+                        </select>
+                    </div>
+                    <div class="subject-row">
+                        <span class="subject-label">ইংরেজি (১ম ও ২য় পত্র)</span>
+                        <select class="form-control gpa-select" data-type="core">
+                            <option value="5.0">A+ (5.0)</option> <option value="4.0">A (4.0)</option> <option value="3.5">A- (3.5)</option> <option value="3.0">B (3.0)</option> <option value="2.0">C (2.0)</option> <option value="1.0">D (1.0)</option> <option value="0.0">F (0.0)</option>
+                        </select>
+                    </div>
+                    <div class="subject-row">
+                        <span class="subject-label">গণিত (Mathematics)</span>
+                        <select class="form-control gpa-select" data-type="core">
+                            <option value="5.0">A+ (5.0)</option> <option value="4.0">A (4.0)</option> <option value="3.5">A- (3.5)</option> <option value="3.0">B (3.0)</option> <option value="2.0">C (2.0)</option> <option value="1.0">D (1.0)</option> <option value="0.0">F (0.0)</option>
+                        </select>
+                    </div>
+                    <div class="subject-row">
+                        <span class="subject-label">আইসিটি (ICT)</span>
+                        <select class="form-control gpa-select" data-type="core">
+                            <option value="5.0">A+ (5.0)</option> <option value="4.0">A (4.0)</option> <option value="3.5">A- (3.5)</option> <option value="3.0">B (3.0)</option> <option value="2.0">C (2.0)</option> <option value="1.0">D (1.0)</option> <option value="0.0">F (0.0)</option>
+                        </select>
+                    </div>
+                    <div class="subject-row">
+                        <span class="subject-label">ধর্ম ও নৈতিক শিক্ষা</span>
+                        <select class="form-control gpa-select" data-type="core">
+                            <option value="5.0">A+ (5.0)</option> <option value="4.0">A (4.0)</option> <option value="3.5">A- (3.5)</option> <option value="3.0">B (3.0)</option> <option value="2.0">C (2.0)</option> <option value="1.0">D (1.0)</option> <option value="0.0">F (0.0)</option>
+                        </select>
+                    </div>
+                    <div class="subject-row">
+                        <span class="subject-label">বা. ও বিশ্বপরিচয় / বিজ্ঞান</span>
+                        <select class="form-control gpa-select" data-type="core">
+                            <option value="5.0">A+ (5.0)</option> <option value="4.0">A (4.0)</option> <option value="3.5">A- (3.5)</option> <option value="3.0">B (3.0)</option> <option value="2.0">C (2.0)</option> <option value="1.0">D (1.0)</option> <option value="0.0">F (0.0)</option>
+                        </select>
+                    </div>
+
+                    <!-- বিভাগ ভিত্তিক গ্রুপ বিষয়সমূহ (বিজ্ঞান, ব্যবসায় শিক্ষা, মানবিক) -->
+                    <div style="font-weight: 700; font-size: 0.85rem; color: var(--primary-color); margin-top: 15px; margin-bottom: 8px;">গ্রুপ ও নৈর্বাচনিক বিষয়সমূহ:</div>
+                    
+                    <div class="subject-row">
+                        <span class="subject-label">গ্রুপ বিষয় ১ (যেমন: পদার্থ/হিসাব/ইতিহাস)</span>
+                        <select class="form-control gpa-select" data-type="core">
+                            <option value="5.0">A+ (5.0)</option> <option value="4.0">A (4.0)</option> <option value="3.5">A- (3.5)</option> <option value="3.0">B (3.0)</option> <option value="2.0">C (2.0)</option> <option value="1.0">D (1.0)</option> <option value="0.0">F (0.0)</option>
+                        </select>
+                    </div>
+                    <div class="subject-row">
+                        <span class="subject-label">গ্রুপ বিষয় ২ (যেমন: রসায়ন/উদ্যোগ/ভূগোল)</span>
+                        <select class="form-control gpa-select" data-type="core">
+                            <option value="5.0">A+ (5.0)</option> <option value="4.0">A (4.0)</option> <option value="3.5">A- (3.5)</option> <option value="3.0">B (3.0)</option> <option value="2.0">C (2.0)</option> <option value="1.0">D (1.0)</option> <option value="0.0">F (0.0)</option>
+                        </select>
+                    </div>
+                    <div class="subject-row">
+                        <span class="subject-label">গ্রুপ বিষয় ৩ (যেমন: জীব/ফিন্যান্স/পৌরনীতি)</span>
+                        <select class="form-control gpa-select" data-type="core">
+                            <option value="5.0">A+ (5.0)</option> <option value="4.0">A (4.0)</option> <option value="3.5">A- (3.5)</option> <option value="3.0">B (3.0)</option> <option value="2.0">C (2.0)</option> <option value="1.0">D (1.0)</option> <option value="0.0">F (0.0)</option>
+                        </select>
+                    </div>
+
+                    <!-- চতুর্থ বিষয় (Optional Subject) -->
+                    <div style="font-weight: 700; font-size: 0.85rem; color: #b91c1c; margin-top: 15px; margin-bottom: 8px;">চতুর্থ বিষয় (Optional Subject):</div>
+                    
+                    <div class="subject-row">
+                        <span class="subject-label">৪র্থ বিষয় <span class="optional-badge">ঐচ্ছিক</span></span>
+                        <select class="form-control gpa-select" data-type="optional" id="gpa-optional-subject">
+                            <option value="5.0">A+ (5.0)</option> <option value="4.0">A (4.0)</option> <option value="3.5">A- (3.5)</option> <option value="3.0">B (3.0)</option> <option value="2.0">C (2.0)</option> <option value="1.0">D (1.0)</option> <option value="0.0">F (0.0)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn-calc" onclick="calculateGPA()">জিপিএ হিসাব করুন</button>
+                <div class="gpa-result" id="gpa-output">চূড়ান্ত জিপিএ: ৫.০০ (A+)</div>
+            </div>
+        </section>
+
+        <!-- 5. Board Wise Specific Pages & Portals -->
+        <section id="boards" style="margin-bottom: 40px;">
+            <div class="section-title">
+                <h3>সকল শিক্ষা বোর্ডের নিজস্ব পেজ ও সাইট</h3>
+            </div>
+            <div class="boards-grid">
+                <!-- Dhaka -->
+                <div class="board-card">
+                    <div class="board-logo">D</div>
+                    <h5>ঢাকা</h5>
+                    <div class="board-btn-group">
+                        <a href="https://dhakaeducationboard.gov.bd/" target="_blank" class="board-link web">ওয়েবসাইট</a>
+                        <a href="https://dhakaeducationboard.gov.bd/index.php/site/result" target="_blank" class="board-link res">ফলাফল</a>
+                    </div>
+                </div>
+                <!-- Comilla -->
+                <div class="board-card">
+                    <div class="board-logo">C</div>
+                    <h5>কুমিল্লা</h5>
+                    <div class="board-btn-group">
+                        <a href="https://comillaboard.gov.bd/" target="_blank" class="board-link web">ওয়েবসাইট</a>
+                        <a href="https://comillaboard.gov.bd/result/" target="_blank" class="board-link res">ফলাফল</a>
+                    </div>
+                </div>
+                <!-- Rajshahi -->
+                <div class="board-card">
+                    <div class="board-logo">R</div>
+                    <h5>রাজশাহী</h5>
+                    <div class="board-btn-group">
+                        <a href="http://www.rajshahieducationboard.gov.bd/" target="_blank" class="board-link web">ওয়েবসাইট</a>
+                        <a href="http://www.rajshahieducationboard.gov.bd/result" target="_blank" class="board-link res">ফলাফল</a>
+                    </div>
+                </div>
+                <!-- Chittagong -->
+                <div class="board-card">
+                    <div class="board-logo">Ch</div>
+                    <h5>চট্টগ্রাম</h5>
+                    <div class="board-btn-group">
+                        <a href="https://bise-ctg.portal.gov.bd/" target="_blank" class="board-link web">ওয়েবসাইট</a>
+                        <a href="https://bise-ctg.portal.gov.bd/site/page/result-search" target="_blank" class="board-link res">ফলাফল</a>
+                    </div>
+                </div>
+                <!-- Sylhet -->
+                <div class="board-card">
+                    <div class="board-logo">S</div>
+                    <h5>সিলেট</h5>
+                    <div class="board-btn-group">
+                        <a href="https://sylhetboard.gov.bd/" target="_blank" class="board-link web">ওয়েবসাইট</a>
+                        <a href="https://esheba.sylhetboard.gov.bd/publicResult/rescrutiny.php/result/" target="_blank" class="board-link res">ফলাফল</a>
+                    </div>
+                </div>
+                <!-- Barisal -->
+                <div class="board-card">
+                    <div class="board-logo">B</div>
+                    <h5>বরিশাল</h5>
+                    <div class="board-btn-group">
+                        <a href="https://barisalboard.gov.bd/" target="_blank" class="board-link web">ওয়েবসাইট</a>
+                        <a href="https://barisalboard.gov.bd/result/" target="_blank" class="board-link res">ফলাফল</a>
+                    </div>
+                </div>
+                <!-- Jessore -->
+                <div class="board-card">
+                    <div class="board-logo">J</div>
+                    <h5>যশোর</h5>
+                    <div class="board-btn-group">
+                        <a href="https://www.jessoreboard.gov.bd/" target="_blank" class="board-link web">ওয়েবসাইট</a>
+                        <a href="https://www.jessoreboard.gov.bd/result" target="_blank" class="board-link res">ফলাফল</a>
+                    </div>
+                </div>
+                <!-- Dinajpur -->
+                <div class="board-card">
+                    <div class="board-logo">Di</div>
+                    <h5>দিনাজপুর</h5>
+                    <div class="board-btn-group">
+                        <a href="https://dinajpureducationboard.gov.bd/" target="_blank" class="board-link web">ওয়েবসাইট</a>
+                        <a href="https://result.dinajpurboard.gov.bd/ssc_result_2025/" target="_blank" class="board-link res">SSC Result</a>
+                        <a href="https://result.dinajpurboard.gov.bd/ssc_result_2025/"  target="blank" class="board-link res">HSC Result</a>
+                    </div>
+                </div>
+                <!-- Mymensingh -->
+                <div class="board-card">
+                    <div class="board-logo">M</div>
+                    <h5>ময়মন.</h5>
+                    <div class="board-btn-group">
+                        <a href="https://www.mymensingheducationboard.gov.bd/" target="_blank" class="board-link web">ওয়েবসাইট</a>
+                        <a href="https://www.mymensingheducationboard.gov.bd/result/" target="_blank" class="board-link res">ফলাফল</a>
+                    </div>
+                </div>
+                <!-- Madrasah -->
+                <div class="board-card">
+                    <div class="board-logo">Md</div>
+                    <h5>মাদ্রাসা</h5>
+                    <div class="board-btn-group">
+                        <a href="https://bmeb.gov.bd/" target="_blank" class="board-link web">ওয়েবসাইট</a>
+                        <a href="https://bmeb.gov.bd/result" target="_blank" class="board-link res">ফলাফল</a>
+                    </div>
+                </div>
+                <!-- Technical -->
+                <div class="board-card">
+                    <div class="board-logo">T</div>
+                    <h5>কারিগরি</h5>
+                    <div class="board-btn-group">
+                        <a href="https://www.bteb.gov.bd/" target="_blank" class="board-link web">ওয়েবসাইট</a>
+                        <a href="https://www.bteb.gov.bd/site/page/results" target="_blank" class="board-link res">ফলাফল</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Notice Board & Information Area -->
+        <section class="notice-container">
+            <div class="notice-board">
+                <h4 style="margin-bottom: 15px; font-size: 1.2rem; color: var(--primary-color);">
+                    <i class="fa-solid fa-bell"></i> নোটিশ বোর্ড
+                </h4>
+                <div class="notice-item">
+                    <div class="notice-date">১৫ মে, ২০২৬</div>
+                    <a href="#" class="notice-title">২০২৬ সালের এসএসসি (SSC) পরীক্ষার পুনঃমূল্যায়ন আবেদনের নতুন নিয়মাবলী।</a>
+                </div>
+                <div class="notice-item">
+                    <div class="notice-date">১০ মে, ২০২৬</div>
+                    <a href="#" class="notice-title">এসএসসি ও সমমান পরীক্ষার ফলাফলের পরিসংখ্যান রিপোর্ট ও বিস্তারিত তথ্য।</a>
+                </div>
+                <div class="notice-item">
+                    <div class="notice-date">০৫ এপ্রিল, ২০২৬</div>
+                    <a href="#" class="notice-title">এইচএসসি পরীক্ষার খাতা চ্যালেঞ্জ করার সহজ নির্দেশিকা ডাউনলোড।</a>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h4><i class="fa-solid fa-info-circle"></i> গুরুত্বপূর্ণ তথ্য ও কোড</h4>
+                <ul class="info-list">
+                    <li><i class="fa-solid fa-circle-check"></i> সাধারণ ৯টি শিক্ষা বোর্ডের কোড নামের প্রথম তিন অক্ষর (যেমন- DHA, SYL)।</li>
+                    <li><i class="fa-solid fa-circle-check"></i> মাদ্রাসা শিক্ষা বোর্ডের সংক্ষিপ্ত মোবাইল কোড: MAD।</li>
+                    <li><i class="fa-solid fa-circle-check"></i> জাতীয় বিশ্ববিদ্যালয় (NU) রেজাল্ট দেখার জন্য আপনার রেজি. বা রোল নম্বরটি সঠিকভাবে দিন।</li>
+                    <li><i class="fa-solid fa-circle-check"></i> NU রেজাল্ট চার্জ প্রতি এসএমএসে ২.৫০-২.৬৭ টাকা চার্জ প্রযোজ্য হবে।</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Area -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">বাংলাদেশ শিক্ষা ও জাতীয় বিশ্ববিদ্যালয় ফলাফল পোর্টাল</div>
+            <div class="footer-links">
+                <a href="#">হোম</a>
+                <a href="#servers">সার্ভারসমূহ</a>
+                <a href="#sms-portal">এসএমএস কোড</a>
+                <a href="#boards">বোর্ডসমূহ</a>
+                <a href="http://educationboard.gov.bd/" target="_blank">অফিসিয়াল পোর্টাল</a>
+            </div>
+            <div class="footer-copy">
+                &copy;Priolancer International Pvt. Ltd. সর্বস্বত্ব সংরক্ষিত
+            </div>
+        </div>
+    </footer>
+
+    <!-- JS Logic -->
+    <script>
+        // 1. Mobile Menu Toggle Control
+        function toggleMenu() {
+            const menu = document.getElementById('nav-links');
+            const icon = document.getElementById('menu-icon');
+            menu.classList.toggle('active');
+            
+            if (menu.classList.contains('active')) {
+                icon.className = "fa-solid fa-xmark";
+            } else {
+                icon.className = "fa-solid fa-bars";
+            }
+        }
+        
+        function closeMenu() {
+            const menu = document.getElementById('nav-links');
+            const icon = document.getElementById('menu-icon');
+            menu.classList.remove('active');
+            icon.className = "fa-solid fa-bars";
+        }
+
+        // 2. Simulated Dynamic Online Visitors Update
+        let currentOnline = 14520;
+        setInterval(() => {
+            const range = Math.floor(Math.random() * 21) - 10; // Adds or removes -10 to +10 visitors
+            currentOnline += range;
+            document.getElementById('visitor-count').textContent = currentOnline.toLocaleString('bn-BD');
+        }, 3000);
+
+
+        // Global state tracking for SMS Portal Category
+        let currentSmsTab = 'board';
+
+        function switchSMSTab(tab) {
+            currentSmsTab = tab;
+            
+            // Toggle active styles on tab buttons
+            document.getElementById('tab-board').classList.toggle('active', tab === 'board');
+            document.getElementById('tab-nu').classList.toggle('active', tab === 'nu');
+            
+            // Toggle visibility of inputs
+            document.getElementById('board-sms-inputs').style.display = tab === 'board' ? 'block' : 'none';
+            document.getElementById('nu-sms-inputs').style.display = tab === 'nu' ? 'block' : 'none';
+            
+            // Re-generate SMS
+            generateSMS();
+        }
+
+
+        // 3. Interactive SMS Generator Logic with National University & School Boards Integration
+        function generateSMS() {
+            let formattedSMS = "";
+
+            if (currentSmsTab === 'board') {
+                const exam = document.getElementById('sms-exam').value;
+                const board = document.getElementById('sms-board').value;
+                const roll = document.getElementById('sms-roll').value || 'XXXXXX';
+                const year = document.getElementById('sms-year').value;
+                
+                formattedSMS = `${exam} ${board} ${roll} ${year}`;
+            } else {
+                const nuExam = document.getElementById('nu-sms-exam').value;
+                const nuRoll = document.getElementById('nu-sms-roll').value || 'XXXXXXX';
+                
+                // Formulate NU standard SMS query (Format: NU <exam_code> <roll_number>)
+                formattedSMS = `NU ${nuExam} ${nuRoll}`;
+            }
+            
+            // Text representation in HTML
+            document.getElementById('sms-formatted-text').textContent = formattedSMS;
+
+            // Direct Send Button (Link Auto-binding)
+            const recipient = "16222";
+            const directSendBtn = document.getElementById('sms-direct-send-link');
+            
+            // OS detection to use correct SMS URL separator (Android vs iOS)
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+                          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const separator = isIOS ? '&' : '?';
+            
+            // Constructing 'sms:' protocol link with dynamic body
+            directSendBtn.href = `sms:${recipient}${separator}body=${encodeURIComponent(formattedSMS)}`;
+        }
+
+
+        // 3b. Interactive Board Challenge (Re-Scrutiny) Generator Logic
+        let currentBCStep = 'step1';
+
+        function switchBCStep(step) {
+            currentBCStep = step;
+            
+            // Toggle active styles on step buttons
+            document.getElementById('btn-bc-step1').classList.toggle('active', step === 'step1');
+            document.getElementById('btn-bc-step2').classList.toggle('active', step === 'step2');
+            
+            // Toggle visibility of inputs
+            document.getElementById('bc-step1-inputs').style.display = step === 'step1' ? 'block' : 'none';
+            document.getElementById('bc-step2-inputs').style.display = step === 'step2' ? 'block' : 'none';
+            
+            // Re-generate SMS
+            generateBCSMS();
+        }
+
+        function generateBCSMS() {
+            let formattedBCSMS = "";
+
+            if (currentBCStep === 'step1') {
+                const board = document.getElementById('bc-board').value;
+                const roll = document.getElementById('bc-roll').value || 'XXXXXX';
+                const subjectCode = document.getElementById('bc-subject-code').value || '101';
+                
+                // RSC <space> Board_Name <space> Roll_No <space> Subject_Code
+                formattedBCSMS = `RSC ${board} ${roll} ${subjectCode}`;
+            } else {
+                const pin = document.getElementById('bc-pin').value || 'XXXXXX';
+                const contact = document.getElementById('bc-contact').value || '01XXXXXXXXX';
+                
+                // RSC <space> YES <space> PIN <space> Contact_No
+                formattedBCSMS = `RSC YES ${pin} ${contact}`;
+            }
+            
+            // Text representation in HTML
+            document.getElementById('bc-sms-text').textContent = formattedBCSMS;
+
+            // Direct Send Button Link Auto-binding
+            const recipient = "16222";
+            const directSendBtn = document.getElementById('bc-sms-direct-link');
+            
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+                          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const separator = isIOS ? '&' : '?';
+            
+            directSendBtn.href = `sms:${recipient}${separator}body=${encodeURIComponent(formattedBCSMS)}`;
+        }
+
+        // Run generateSMS once on initial load to bind default values
+        window.addEventListener('DOMContentLoaded', (event) => {
+            generateSMS();
+            generateBCSMS();
+        });
+
+        // Robust Clipboard Copy Helper Function (Supports HTTP/HTTPS, WebViews, and iOS)
+        function copyToClipboard(text) {
+            // 1. Try standard Clipboard API (Only works on HTTPS/Secure Context)
+            if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+                return navigator.clipboard.writeText(text);
+            }
+            
+            // 2. Fallback for HTTP, embedded webviews (Facebook/Messenger), and iOS Safari
+            return new Promise((resolve, reject) => {
+                try {
+                    const textArea = document.createElement("textarea");
+                    textArea.value = text;
+                    
+                    // Style optimization to keep the element off-screen and unfocused by viewport
+                    textArea.style.position = "fixed";
+                    textArea.style.top = "0";
+                    textArea.style.left = "0";
+                    textArea.style.width = "2em";
+                    textArea.style.height = "2em";
+                    textArea.style.padding = "0";
+                    textArea.style.border = "none";
+                    textArea.style.outline = "none";
+                    textArea.style.boxShadow = "none";
+                    textArea.style.background = "transparent";
+                    
+                    // Crucial attribute for mobile selection stability
+                    textArea.setAttribute("readonly", "");
+                    
+                    document.body.appendChild(textArea);
+                    
+                    const isIOS = navigator.userAgent.match(/ipad|iphone|ipod/i);
+                    if (isIOS) {
+                        const range = document.createRange();
+                        range.selectNodeContents(textArea);
+                        const selection = window.getSelection();
+                        selection.removeAllRanges();
+                        selection.addRange(range);
+                        textArea.setSelectionRange(0, 999999);
+                    } else {
+                        textArea.focus();
+                        textArea.select();
+                    }
+                    
+                    const successful = document.execCommand("copy");
+                    document.body.removeChild(textArea);
+                    
+                    if (successful) {
+                        resolve();
+                    } else {
+                        reject(new Error("document.execCommand failed"));
+                    }
+                } catch (err) {
+                    reject(err);
+                }
+            });
+        }
+
+        // Ultimate Fallback Prompter if copy is strictly blocked by sandbox rules
+        function fallbackPromptCopy(text) {
+            window.prompt("কপি করতে সমস্যা হয়েছে। নিচের বক্স থেকে লেখাটি সিলেক্ট করে ম্যানুয়ালি কপি করে নিন:", text);
+        }
+
+        function copySMS() {
+            const smsText = document.getElementById('sms-formatted-text').textContent.trim();
+            copyToClipboard(smsText).then(() => {
+                alert('এসএমএস ফরম্যাটটি সফলভাবে কপি করা হয়েছে। এটি মোবাইল থেকে ১৬২২২ নম্বরে পাঠিয়ে দিন।');
+            }).catch(err => {
+                fallbackPromptCopy(smsText);
+            });
+        }
+
+        function copyBCSMS() {
+            const smsText = document.getElementById('bc-sms-text').textContent.trim();
+            copyToClipboard(smsText).then(() => {
+                alert('পুনঃনিরীক্ষণ এসএমএস ফরম্যাটটি সফলভাবে কপি করা হয়েছে। এটি আপনার টেলিটক প্রিপেইড সংযোগ থেকে ১৬২২২ নম্বরে প্রেরণ করুন।');
+            }).catch(err => {
+                fallbackPromptCopy(smsText);
+            });
+        }
+
+        // 4. Exact SSC standard GPA Calculator (With 4th Subject Rule)
+        function calculateGPA() {
+            const coreSelects = document.querySelectorAll('.gpa-select[data-type="core"]');
+            const optionalSelect = document.getElementById('gpa-optional-subject');
+            
+            let totalCorePoints = 0;
+            let isFailed = false;
+            let totalCoreSubjectsCount = coreSelects.length; // 9 আবশ্যিক ও গ্রুপ বিষয়
+
+            // আবশ্যিক বিষয়গুলোর প্রাপ্ত পয়েন্ট হিসাব
+            coreSelects.forEach(select => {
+                const point = parseFloat(select.value);
+                if (point === 0.0) {
+                    isFailed = true; // আবশ্যিকের যেকোনো একটিতে ফেইল হলে রেজাল্ট F হবে
+                }
+                totalCorePoints += point;
+            });
+
+            // যদি কোনো একটি বিষয়ে F গ্রেড থাকে
+            if (isFailed) {
+                document.getElementById('gpa-output').textContent = `চূড়ান্ত ফলাফল: অকৃতকার্য (F গ্রেড এসেছে)`;
+                return;
+            }
+
+            // ৪র্থ বিষয়ের পয়েন্ট হিসাব (২-এর অতিরিক্ত পয়েন্ট মূল জিপিএ-র সাথে যুক্ত হবে)
+            const optionalPoint = parseFloat(optionalSelect.value);
+            let optionalBonus = 0;
+            if (optionalPoint > 2.0) {
+                optionalBonus = optionalPoint - 2.0;
+            }
+
+            // মোট পয়েন্টের যোগফল
+            const grandTotalPoints = totalCorePoints + optionalBonus;
+            
+            // গড় জিপিএ (মূল ৯টি বিষয় দিয়ে ভাগ)
+            let finalGPA = grandTotalPoints / totalCoreSubjectsCount;
+            
+            // জিপিএ সর্বোচ্চ ৫.০০ হতে পারে
+            if (finalGPA > 5.0) {
+                finalGPA = 5.0;
+            }
+
+            const formattedGPA = finalGPA.toFixed(2);
+            let gradeLetter = 'F';
+
+            if (formattedGPA >= 5.0) gradeLetter = 'A+';
+            else if (formattedGPA >= 4.0) gradeLetter = 'A';
+            else if (formattedGPA >= 3.5) gradeLetter = 'A-';
+            else if (formattedGPA >= 3.0) gradeLetter = 'B';
+            else if (formattedGPA >= 2.0) gradeLetter = 'C';
+            else if (formattedGPA >= 1.0) gradeLetter = 'D';
+
+            document.getElementById('gpa-output').textContent = `চূড়ান্ত জিপিএ: ${formattedGPA} (গ্রেড: ${gradeLetter})`;
+        }
+
+        // 5. NU Admission Helper Verification & Dynamic Guidance
+        function trackAdmissionResult(event) {
+            const course = document.getElementById('nu-admission-course').value;
+            const roll = document.getElementById('nu-admission-roll').value.trim();
+            const helperMsg = document.getElementById('nu-helper-msg');
+            
+            if (!roll) {
+                event.preventDefault();
+                alert('অনুগ্রহ করে আপনার ভর্তি রোল নম্বরটি প্রবেশ করান!');
+                return;
+            }
+            
+            // Show custom visual tracking message inside the card
+            helperMsg.style.display = 'block';
+            helperMsg.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin" style="color: var(--nu-color);"></i> আপনি <strong>${course}</strong> কোর্সের রোল নম্বর <strong>${roll}</strong> নিয়ে জাতীয় বিশ্ববিদ্যালয়ের অফিশিয়াল রেজাল্ট পোর্টালে প্রবেশ করছেন। অনুগ্রহ করে লোড হওয়া ফরমে আপনার সঠিক রোল এবং পিন ব্যবহার করে সাবমিট করুন।`;
+        }
+
+        // =========================================================================
+        // Firebase Setup - Uncomment and replace with your config values to connect
+        // =========================================================================
+        /*
+        const firebaseConfig = {
+  apiKey: "AIzaSyBOMjXSbe0HzK7O1PKSThrVXtiOro27drU",
+  authDomain: "result-portal-92600.firebaseapp.com",
+  databaseURL: "https://result-portal-92600-default-rtdb.firebaseio.com",
+  projectId: "result-portal-92600",
+  storageBucket: "result-portal-92600.firebasestorage.app",
+  messagingSenderId: "940990228093",
+  appId: "1:940990228093:web:e57f460d7397d055e6b314",
+  measurementId: "G-DRKJZ8QE2S"
+};
+
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        firebase.analytics();
+        */
+    </script>
+</body>
+</html>
